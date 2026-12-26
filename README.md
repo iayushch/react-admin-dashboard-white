@@ -1,6 +1,6 @@
 # React Admin Dashboard
 
-An animated admin dashboard in React and GSAP: seven sections, seven themes, and a light and dark switch.
+An animated admin dashboard in React and GSAP: seven sections and one switch between a light and a dark theme.
 
 ![Marketing section, light theme](docs/light.png)
 ![Orders section, dark theme](docs/dark.png)
@@ -21,19 +21,17 @@ git pull
 npm install
 ```
 
-The new dashboard opens by default. The white one is still in `src/white-admin-web/`, unchanged. To show it again, use
-`<WhiteAdminWeb />` in `src/main.tsx`:
+Version 2 replaces the white dashboard. Version 1 is still in the history:
 
-```tsx
-import { WhiteAdminWeb } from './white-admin-web'
+```bash
+git checkout 3afc28b
 ```
 
 ## What is new in version 2
 
 - Three new sections: **Marketing**, **Reports** and **Orders**, next to Home, Users, Finance and Products
 - A turning globe, a live shipping map, a revenue forecast, a sales funnel, heatmaps and more charts
-- A light and dark switch in the header
-- Seven themes: `porcelain`, `midnight`, `sand`, `sage`, `lilac`, `graphite` and `abyss` (dark glass)
+- A light and a dark theme, with a switch in the header
 
 ## Use it in your own project
 
@@ -42,12 +40,12 @@ Copy `src/admin-dashboard/` (it is self-contained), run `npm install gsap`, then
 ```tsx
 import { AdminDashboardNeuWeb } from './admin-dashboard'
 
-<AdminDashboardNeuWeb look="porcelain" name="Your name" avatar="/you.jpg" />
+<AdminDashboardNeuWeb theme="light" name="Your name" avatar="/you.jpg" />
 ```
 
 | Prop | What it does |
 | --- | --- |
-| `look` | The theme it opens in |
+| `theme` | The theme it opens in: `light` or `dark` |
 | `name`, `avatar` | Who is signed in |
 | `pace` | Speed of the animations: 1 is normal, 2 is twice as slow |
 | `onNavigate` | Called with the section's name when one opens |
@@ -56,5 +54,4 @@ The numbers are sample data. Put your own in `src/admin-dashboard/data.ts`. The 
 
 ## Credits
 
-- Base of the soft theme: [neu](https://neu.beyondtheinnovation.com) by Beyond The Innovation (MIT)
-- Typeface of the Abyss theme: Urbanist (SIL Open Font License)
+- Base of the design: [neu](https://neu.beyondtheinnovation.com) by Beyond The Innovation (MIT)

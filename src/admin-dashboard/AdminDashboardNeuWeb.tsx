@@ -3,9 +3,7 @@ import gsap from 'gsap'
 import { StarloomMark } from './lib/StarloomLogo'
 import './neu.css'
 import './admin-dashboard-neu.css'
-import './abyss.css'
-import urbanist from './assets/urbanist.woff2'
-import { lookById, lookVars, type LookId } from './looks'
+import { LOOKS, lookVars } from './looks'
 import { ArrivalContext } from './kit'
 import { LAYOUTS, MOVE, PANES, SHEET, type Rect } from './layout'
 import { PEOPLE, type PageId } from './data'
@@ -49,12 +47,11 @@ export interface AdminDashboardNeuHandle {
 
 export interface AdminDashboardNeuProps {
   ref?: Ref<AdminDashboardNeuHandle>
-  look?: LookId
   /** Who is signed in: the greeting and the profile use it. */
   name?: string
   /** Their photo (defaults to the sample portrait). */
   avatar?: string
-  /** Without a look: 'light' opens in Porcelain, 'dark' in Midnight. */
+  /** The theme it opens in. */
   theme?: 'light' | 'dark'
   /** Speed of every arrival: 1 is quick (the default), 2 takes twice as long, 0.6 is snappier. */
   pace?: number
@@ -94,17 +91,13 @@ const CARDS: Record<PageId, () => ReactNode[]> = { home: homeCards, users: userC
  */
 const LAMP: Record<PageId, number> = { home: 315, users: 344, finance: 296, products: 330, orders: 300, reports: 340, marketing: 318 }
 
-/** The typeface of the glass look. */
-const FONT = `@font-face{font-family:'Urbanist';src:url(${urbanist}) format('woff2');font-weight:300 700;font-display:block}`
-
 const px = (r: Rect) => ({ left: r.x, top: r.y, width: r.w, height: r.h })
 
-export function AdminDashboardNeuWeb({ ref, look, name = 'Boss', avatar = PEOPLE.boss, theme = 'light', pace = 1, onNavigate }: AdminDashboardNeuProps) {
-  const base = lookById(look ?? (theme === 'dark' ? 'midnight' : 'porcelain'))
-  /** The button in the header: a light look goes to Midnight, a dark one to Porcelain, a second press goes back. */
+export function AdminDashboardNeuWeb({ ref, name = 'Boss', avatar = PEOPLE.boss, theme = 'light', pace = 1, onNavigate }: AdminDashboardNeuProps) {
+  /** The button in the header turns light into dark; a second press goes back. */
   const [switched, setSwitched] = useState(false)
-  useLayoutEffect(() => setSwitched(false), [base.id])
-  const L = switched ? lookById(base.tone === 'dark' ? 'porcelain' : 'midnight') : base
+  useLayoutEffect(() => setSwitched(false), [theme])
+  const L = LOOKS[switched ? (theme === 'dark' ? 'light' : 'dark') : theme]
   const [page, setPage] = useState<PageId>('home')
   const [active, setActive] = useState<PageId>('home')
   const [seq, setSeq] = useState(0)
@@ -278,15 +271,7 @@ export function AdminDashboardNeuWeb({ ref, look, name = 'Boss', avatar = PEOPLE
   const head = TITLES[active]
 
   return (
-    <div ref={root} className="neu-ground an-root" style={lookVars(L) as React.CSSProperties} data-tone={L.tone} data-skin={L.skin}>
-      {L.skin === 'glass' && (
-        <div className="an-sky" aria-hidden>
-          <style>{FONT}</style>
-          <i />
-          <i />
-          <i />
-        </div>
-      )}
+    <div ref={root} className="neu-ground an-root" style={lookVars(L) as React.CSSProperties} data-tone={L.id}>
       <aside ref={side} className="neu an-side">
         <div className="an-brand">
           <span className="an-row" style={{ gap: 7 }}>
@@ -374,7 +359,7 @@ export function AdminDashboardNeuWeb({ ref, look, name = 'Boss', avatar = PEOPLE
             Last 30 days
             <IconChevron size={14} />
           </button>
-          <button type="button" aria-label={L.tone === 'dark' ? 'Light theme' : 'Dark theme'} className="neu neu-convex neu-active-sink an-icon-btn an-theme" onClick={toggleTheme}>
+          <button type="button" aria-label={L.id === 'dark' ? 'Light theme' : 'Dark theme'} className="neu neu-convex neu-active-sink an-icon-btn an-theme" onClick={toggleTheme}>
             <IconSun size={18} />
             <IconMoon size={17} />
           </button>
