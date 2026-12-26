@@ -1,0 +1,216 @@
+/*
+  The theme of neu, neumorphic components for shadcn, by Beyond The Innovation (MIT License).
+  https://neu.beyondtheinnovation.com/theming
+
+  One surface colour is the only input. Text, accent, shadows, faces and edges are all worked out from it, and
+  the light comes from --neu-light-angle. The tokens sit on the dashboard root instead of :root; retune them on any
+  element (for example --neu-depth: 0.25 on a small control) and its shadows follow.
+*/
+@property --neu-surface { syntax: '<color>'; inherits: true; initial-value: oklch(0.92 0.005 250); }
+@property --neu-distance { syntax: '<length>'; inherits: true; initial-value: 12px; }
+@property --neu-blur { syntax: '<length>'; inherits: true; initial-value: 24px; }
+@property --neu-depth { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --neu-shade { syntax: '<number>'; inherits: true; initial-value: 0.1; }
+@property --neu-face { syntax: '<number>'; inherits: true; initial-value: 0.03; }
+@property --neu-light-angle { syntax: '<angle>'; inherits: true; initial-value: 315deg; }
+@property --neu-radius { syntax: '<length>'; inherits: true; initial-value: 16px; }
+@property --neu-alpha { syntax: '<number>'; inherits: true; initial-value: 0.55; }
+@property --neu-glint { syntax: '<number>'; inherits: true; initial-value: 0.25; }
+@property --neu-highlight { syntax: '<number>'; inherits: true; initial-value: 0.3; }
+.an-root {
+  --neu-distance: 12px;
+  --neu-blur: 24px;
+  --neu-depth: 1;
+  --neu-shade: 0.1;
+  --neu-face: 0.03;
+  --neu-light-angle: 315deg;
+  --neu-radius: 1rem;
+  --neu-corner: round;
+  --neu-alpha: 0.55;
+  --neu-glint: 0.25;
+  --neu-highlight: 0.3;
+  --neu-ring-width: 2px;
+  --neu-ring-offset: 2px;
+  --neu-ease-press: 100ms cubic-bezier(0.55, 0.055, 0.675, 0.19);
+  --neu-ease-release: 250ms cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+.neu-ground,
+.neu,
+.neu-pressed,
+.neu-concave,
+.neu-convex {
+  --_luma: (0.2126 * r + 0.7152 * g + 0.0722 * b);
+  --_flip: clamp(0, 1, (0.1791 - var(--_luma)) * 1000000);
+  --_text-alpha: clamp(0, 1, var(--_flip) * ((7.2 * (var(--_luma) + 0.05) - 0.05 - var(--_luma)) / max(1 - var(--_luma), 0.0001)) + (1 - var(--_flip)) * (1 - ((var(--_luma) + 0.05) / 7.2 - 0.05) / max(var(--_luma), 0.0001)));
+  --_muted-alpha: clamp(0, 1, var(--_flip) * ((4.6 * (var(--_luma) + 0.05) - 0.05 - var(--_luma)) / max(1 - var(--_luma), 0.0001)) + (1 - var(--_flip)) * (1 - ((var(--_luma) + 0.05) / 4.6 - 0.05) / max(var(--_luma), 0.0001)));
+  --neu-text: color(from var(--neu-surface) srgb-linear calc(var(--_text-alpha) * var(--_flip) + (1 - var(--_text-alpha)) * r) calc(var(--_text-alpha) * var(--_flip) + (1 - var(--_text-alpha)) * g) calc(var(--_text-alpha) * var(--_flip) + (1 - var(--_text-alpha)) * b));
+  --neu-text-muted: color(from var(--neu-surface) srgb-linear calc(var(--_muted-alpha) * var(--_flip) + (1 - var(--_muted-alpha)) * r) calc(var(--_muted-alpha) * var(--_flip) + (1 - var(--_muted-alpha)) * g) calc(var(--_muted-alpha) * var(--_flip) + (1 - var(--_muted-alpha)) * b));
+  --_l3: (l * l * l);
+  --_lflip: clamp(0, (0.5637 - l) * 1000000, 1);
+  --_ring-l: calc(var(--_lflip) * max(0.55, pow(min(3.6 * (var(--_l3) + 0.05) - 0.05, 1), 1 / 3)) + (1 - var(--_lflip)) * min(0.55, pow(max((var(--_l3) + 0.05) / 3.6 - 0.05, 0), 1 / 3)));
+  --_ink-l: calc(var(--_lflip) * max(0.6, pow(min(5.2 * (var(--_l3) + 0.05) - 0.05, 1), 1 / 3)) + (1 - var(--_lflip)) * min(0.5, pow(max((var(--_l3) + 0.05) / 5.2 - 0.05, 0), 1 / 3)));
+  --_destructive-l: calc(var(--_lflip) * max(0.65, pow(min(5.4 * (var(--_l3) + 0.05) - 0.05, 1), 1 / 3)) + (1 - var(--_lflip)) * min(0.52, pow(max((var(--_l3) + 0.05) / 5.4 - 0.05, 0), 1 / 3)));
+  --_edge-l: calc(var(--_lflip) * pow(min(3.4 * (var(--_l3) + 0.05) - 0.05, 1), 1 / 3) + (1 - var(--_lflip)) * pow(max((var(--_l3) + 0.05) / 3.4 - 0.05, 0), 1 / 3));
+  --neu-ring: oklch(from var(--neu-surface) var(--_ring-l) calc(0.17 * min(1, (1 - var(--_ring-l)) * 4)) h);
+  --neu-knob-ink: oklch(from var(--neu-surface) var(--_ink-l) calc(0.15 * min(1, (1 - var(--_ink-l)) * 4)) h);
+  --neu-destructive: oklch(from var(--neu-surface) var(--_destructive-l) calc(0.2 * min(1, (1 - var(--_destructive-l)) * 4)) 25);
+  --neu-edge: oklch(from var(--neu-surface) var(--_edge-l) c h);
+  --destructive: var(--neu-destructive);
+  color: var(--neu-text);
+}
+.neu-ground {
+  background: var(--neu-surface);
+}
+.neu,
+.neu-pressed,
+.neu-concave,
+.neu-convex,
+.neu-lift,
+.neu-lift-sm,
+.neu-engrave,
+.neu-overlay {
+  --_dark: oklch(from var(--neu-surface) calc(l - var(--neu-shade-dark, var(--neu-shade)) * clamp(1, 1.9 - l * 1.5, 1.6)) c h / var(--neu-alpha));
+  --_light: oklch(from var(--neu-surface) calc(l + var(--neu-shade-light, var(--neu-shade)) * clamp(1, 1.9 - l * 1.5, 1.6)) calc(c * clamp(0, (1 - (l + var(--neu-shade-light, var(--neu-shade)) * clamp(1, 1.9 - l * 1.5, 1.6))) * 1000, 1)) h / var(--neu-alpha));
+  --_drop: var(--neu-drop, oklch(from var(--neu-surface) calc(l * 0.15) c h / min(1, var(--neu-alpha) * var(--neu-shade-dark, var(--neu-shade)) * clamp(1, 1.9 - l * 1.5, 1.6) / max(l * 0.85, 0.01))));
+  --_face-dark: oklch(from var(--neu-surface) calc(l - var(--neu-face)) c h);
+  --_face-light: oklch(from var(--neu-surface) calc(l + var(--neu-face)) c h);
+  --_x: calc(var(--neu-distance) * var(--neu-depth) * var(--_lift, 1) * -1 * sin(var(--neu-light-angle)));
+  --_y: calc(var(--neu-distance) * var(--neu-depth) * var(--_lift, 1) * cos(var(--neu-light-angle)));
+  --_blur: calc(var(--neu-blur) * var(--neu-depth) * var(--_lift, 1));
+  --_gx: calc(1px * sin(var(--neu-light-angle)));
+  --_gy: calc(-1px * cos(var(--neu-light-angle)));
+  --_glint: oklch(from var(--neu-surface) 0.97 c h / calc(clamp(0, (0.62 - l) * 3, 1) * 0.3 * var(--neu-glint) * min(1, var(--neu-alpha) * 1000)));
+}
+.neu,
+.neu-pressed,
+.neu-concave,
+.neu-convex {
+  border-radius: var(--neu-radius);
+  corner-shape: var(--neu-corner);
+  background: var(--neu-surface);
+  box-shadow: var(--_x) var(--_y) var(--_blur) var(--_dark), calc(var(--_x) * -1) calc(var(--_y) * -1) var(--_blur) oklch(from var(--_light) l c h / calc(alpha * var(--neu-highlight))), inset var(--_gx) var(--_gy) 0 var(--_glint);
+}
+.neu-pressed {
+  box-shadow: inset var(--_x) var(--_y) var(--_blur) var(--_dark), inset calc(var(--_x) * -1) calc(var(--_y) * -1) var(--_blur) var(--_light), inset calc(var(--_gx) * -1) calc(var(--_gy) * -1) 0 var(--_glint);
+}
+.neu-field {
+  border: 1px solid color-mix(in oklch, var(--neu-edge) 30%, var(--neu-surface));
+}
+.neu-line,
+.neu-line-b,
+.neu-line-t {
+  --_line-dark: oklch(from var(--neu-surface) calc(l - var(--neu-shade-dark, var(--neu-shade)) * clamp(1, 1.9 - l * 1.5, 1.6)) c h / 0.7);
+  --_line-light: oklch(from var(--neu-surface) calc(l + var(--neu-shade-light, var(--neu-shade)) * clamp(1, 1.9 - l * 1.5, 1.6)) calc(c * clamp(0, (1 - (l + var(--neu-shade-light, var(--neu-shade)) * clamp(1, 1.9 - l * 1.5, 1.6))) * 1000, 1)) h / 0.3);
+  --_line-w: clamp(1px, calc(var(--neu-distance) / 6), 4px);
+}
+.neu-line {
+  height: var(--_line-w);
+  background: linear-gradient(var(--_line-dark) 15%, var(--_line-light) 85%);
+  border-radius: calc(infinity * 1px);
+  corner-shape: var(--neu-corner);
+}
+.neu-line[aria-orientation="vertical"] {
+  width: var(--_line-w);
+  height: auto;
+  background: linear-gradient(to right, var(--_line-dark) 15%, var(--_line-light) 85%);
+}
+.neu-line-b,
+.neu-line-t {
+  background-image: linear-gradient(var(--_line-dark) 15%, var(--_line-light) 85%);
+  background-size: 100% var(--_line-w);
+  background-repeat: no-repeat;
+}
+.neu-line-b {
+  background-position: 0 100%;
+}
+.neu-line-t {
+  background-position: 0 0;
+}
+.neu-concave {
+  background: linear-gradient(var(--neu-light-angle), var(--_face-light), var(--_face-dark));
+}
+.neu-convex {
+  background: linear-gradient(var(--neu-light-angle), var(--_face-dark), var(--_face-light));
+}
+.neu-knob,
+.neu-lift,
+.neu-lift-sm {
+  --_kx: calc(var(--neu-distance) * var(--neu-depth) * var(--_k, 0.25) * -1 * sin(var(--neu-light-angle)));
+  --_ky: calc(var(--neu-distance) * var(--neu-depth) * var(--_k, 0.25) * cos(var(--neu-light-angle)));
+  --_kblur: calc(var(--neu-blur) * var(--neu-depth) * var(--_k, 0.25));
+}
+.neu-knob {
+  --_kf: var(--neu-knob, var(--neu-surface));
+  border: 1px solid transparent;
+  border-radius: calc(infinity * 1px);
+  background: linear-gradient(var(--neu-light-angle), oklch(from var(--_kf) calc(l - 0.03) c h), var(--_kf)) padding-box, linear-gradient(var(--neu-light-angle), oklch(from var(--_kf) calc(l - 0.09) c h), oklch(from var(--_kf) calc(l - 0.02) c h)) border-box;
+}
+.neu-lift {
+  --_k: 0.34;
+}
+.neu-lift-sm {
+  --_k: 0.22;
+}
+.neu-lift,
+.neu-lift-sm {
+  box-shadow: calc(var(--_kx) * 0.3) calc(var(--_ky) * 0.3) calc(var(--_kblur) * 0.25) oklch(from var(--_drop) l c h / calc(alpha * 0.9)), var(--_kx) var(--_ky) var(--_kblur) var(--_drop);
+}
+.neu-cap,
+.neu-cap-lift,
+.neu-cap-lift-sm {
+  --_lx: calc(sin(var(--neu-light-angle)) * -1.41421356);
+  --_ly: calc(cos(var(--neu-light-angle)) * 1.41421356);
+  --_u: calc(var(--neu-distance) / 12);
+  --neu-knob-ink: oklch(from var(--neu-ring) min(l, 0.42) c h);
+}
+.neu-cap {
+  --_kb: var(--neu-knob, oklch(from var(--neu-surface) max(calc(l + 0.08), 0.84) calc(c * 0.5) h));
+  border: 1px solid transparent;
+  border-radius: calc(infinity * 1px);
+  background: linear-gradient(oklch(from var(--_kb) calc(l - 0.01) c h), oklch(from var(--_kb) calc(l - 0.035) c h)) padding-box, linear-gradient(calc(var(--neu-light-angle) - 180deg), oklch(from var(--_kb) calc(l + 0.04) c h), oklch(from var(--_kb) calc(l - 0.05) c h)) border-box;
+}
+.neu-cap-lift {
+  box-shadow: calc(var(--_lx) * var(--_u) * 0.59) calc(var(--_ly) * var(--_u) * 0.59) calc(var(--_u) * 1.16) calc(var(--_u) * -0.47) oklch(0 0 0 / 0.26), calc(var(--_lx) * var(--_u) * 1.39) calc(var(--_ly) * var(--_u) * 1.39) calc(var(--_u) * 2.76) calc(var(--_u) * -0.94) oklch(0 0 0 / 0.26), calc(var(--_lx) * var(--_u) * 2.54) calc(var(--_ly) * var(--_u) * 2.54) calc(var(--_u) * 5.03) calc(var(--_u) * -1.41) oklch(0 0 0 / 0.25), calc(var(--_lx) * var(--_u) * 4.23) calc(var(--_ly) * var(--_u) * 4.23) calc(var(--_u) * 8.37) calc(var(--_u) * -1.88) oklch(0 0 0 / 0.24), calc(var(--_lx) * var(--_u) * 6.82) calc(var(--_ly) * var(--_u) * 6.82) calc(var(--_u) * 13.51) calc(var(--_u) * -2.34) oklch(0 0 0 / 0.23), calc(var(--_lx) * var(--_u) * 11.17) calc(var(--_ly) * var(--_u) * 11.17) calc(var(--_u) * 22.11) calc(var(--_u) * -2.81) oklch(0 0 0 / 0.21), calc(var(--_lx) * var(--_u) * 19.23) calc(var(--_ly) * var(--_u) * 19.23) calc(var(--_u) * 38.08) calc(var(--_u) * -3.28) oklch(0 0 0 / 0.17), calc(var(--_lx) * var(--_u) * 35) calc(var(--_ly) * var(--_u) * 35) calc(var(--_u) * 69.3) calc(var(--_u) * -3.75) oklch(0 0 0 / 0.09);
+}
+.neu-cap-lift-sm {
+  box-shadow: calc(var(--_lx) * var(--_u) * 0.35) calc(var(--_ly) * var(--_u) * 0.35) calc(var(--_u) * 0.7) calc(var(--_u) * -0.28) oklch(0 0 0 / 0.26), calc(var(--_lx) * var(--_u) * 0.83) calc(var(--_ly) * var(--_u) * 0.83) calc(var(--_u) * 1.66) calc(var(--_u) * -0.56) oklch(0 0 0 / 0.26), calc(var(--_lx) * var(--_u) * 1.52) calc(var(--_ly) * var(--_u) * 1.52) calc(var(--_u) * 3.02) calc(var(--_u) * -0.85) oklch(0 0 0 / 0.25), calc(var(--_lx) * var(--_u) * 2.54) calc(var(--_ly) * var(--_u) * 2.54) calc(var(--_u) * 5.02) calc(var(--_u) * -1.13) oklch(0 0 0 / 0.24), calc(var(--_lx) * var(--_u) * 4.09) calc(var(--_ly) * var(--_u) * 4.09) calc(var(--_u) * 8.11) calc(var(--_u) * -1.4) oklch(0 0 0 / 0.23), calc(var(--_lx) * var(--_u) * 6.7) calc(var(--_ly) * var(--_u) * 6.7) calc(var(--_u) * 13.27) calc(var(--_u) * -1.69) oklch(0 0 0 / 0.21), calc(var(--_lx) * var(--_u) * 11.54) calc(var(--_ly) * var(--_u) * 11.54) calc(var(--_u) * 22.85) calc(var(--_u) * -1.97) oklch(0 0 0 / 0.17), calc(var(--_lx) * var(--_u) * 21) calc(var(--_ly) * var(--_u) * 21) calc(var(--_u) * 41.58) calc(var(--_u) * -2.25) oklch(0 0 0 / 0.09);
+}
+.neu-engrave {
+  box-shadow: inset calc(var(--_gx) * -1) calc(var(--_gy) * -1) 0 oklch(from var(--_dark) l c h / calc(alpha * 1.1)), inset var(--_gx) var(--_gy) 0 oklch(from var(--_light) l c h / calc(alpha * 1.3)), inset calc(var(--_gx) * -2) calc(var(--_gy) * -2) 2px oklch(from var(--_dark) l c h / calc(alpha * 0.4)), inset calc(var(--_gx) * 2) calc(var(--_gy) * 2) 2px oklch(from var(--_light) l c h / calc(alpha * 0.5));
+}
+.neu-overlay {
+  --_ox: calc(var(--neu-distance) * var(--neu-depth) * -0.5 * sin(var(--neu-light-angle)));
+  --_oy: calc(var(--neu-distance) * var(--neu-depth) * 0.5 * cos(var(--neu-light-angle)));
+  border: 1px solid var(--neu-edge);
+  background: var(--neu-surface);
+  color: var(--neu-text);
+}
+.neu-overlay {
+  box-shadow: var(--_ox) var(--_oy) calc(var(--neu-blur) * var(--neu-depth) * 0.6) oklch(from var(--_drop) l c h / calc(alpha * 1.2));
+}
+.neu-active-sink {
+  transition: box-shadow var(--neu-ease-release);
+}
+.neu-active-sink:active {
+  --_lift: 0.75;
+  transition: box-shadow var(--neu-ease-press);
+  box-shadow: inset var(--_x) var(--_y) var(--_blur) var(--_dark), inset calc(var(--_x) * -1) calc(var(--_y) * -1) var(--_blur) var(--_light), inset calc(var(--_gx) * -1) calc(var(--_gy) * -1) 0 var(--_glint);
+}
+@media (prefers-reduced-motion: reduce) {
+  .neu-active-sink,
+  .neu-active-sink:active {
+    transition: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .neu,
+  .neu-pressed,
+  .neu-concave,
+  .neu-convex,
+  .neu-overlay {
+    border: 1px solid var(--neu-text);
+  }
+  .neu-field[aria-invalid='true'] {
+    border-color: var(--destructive);
+  }
+}

@@ -1,59 +1,60 @@
-# React Admin Dashboard (White)
+# React Admin Dashboard
 
-> Downloaded from **Starloom**: https://starloom-in.netlify.app
-> Follow us on Instagram for more animated components: [@starloom.in](https://instagram.com/starloom.in)
+An animated admin dashboard in React and GSAP: seven sections, seven themes, and a light and dark switch.
+
+![Marketing section, light theme](docs/light.png)
+![Orders section, dark theme](docs/dark.png)
+
+> Made by **Starloom**. More animated components: [@starloom.in](https://instagram.com/starloom.in)
+
+## Run it
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Use it in your own project
-Copy the `src/white-admin-web/` folder (it is self-contained), install the packages below, then:
+## Already have version 1?
+
+```bash
+git pull
+npm install
+```
+
+The new dashboard opens by default. The white one is still in `src/white-admin-web/`, unchanged. To show it again, use
+`<WhiteAdminWeb />` in `src/main.tsx`:
 
 ```tsx
 import { WhiteAdminWeb } from './white-admin-web'
-
-<WhiteAdminWeb />
 ```
 
-## Packages
-- `gsap` ^3.15.1
-- `react` ^19.3.1
-- `react-dom` ^19.3.1
-- No CSS framework: base styles (Tailwind CSS preflight, MIT) are inlined in `src/index.css`
+## What is new in version 2
 
-## Files
-- `src/white-admin-web/WhiteAdminWeb.tsx`
-- `src/white-admin-web/assets/portrait-aarav.webp`
-- `src/white-admin-web/assets/portrait-aisha.webp`
-- `src/white-admin-web/assets/portrait-boss.webp`
-- `src/white-admin-web/assets/portrait-grace.webp`
-- `src/white-admin-web/assets/portrait-kenji.webp`
-- `src/white-admin-web/assets/portrait-lena.webp`
-- `src/white-admin-web/assets/portrait-maya.webp`
-- `src/white-admin-web/assets/portrait-noah.webp`
-- `src/white-admin-web/assets/portrait-priya.webp`
-- `src/white-admin-web/assets/portrait-rafael.webp`
-- `src/white-admin-web/assets/portrait-zara.webp`
-- `src/white-admin-web/assets/product-buds.webp`
-- `src/white-admin-web/assets/product-lens.webp`
-- `src/white-admin-web/assets/product-orb.webp`
-- `src/white-admin-web/assets/product-ring.webp`
-- `src/white-admin-web/charts.tsx`
-- `src/white-admin-web/data.ts`
-- `src/white-admin-web/home-charts.tsx`
-- `src/white-admin-web/icons.tsx`
-- `src/white-admin-web/index.ts`
-- `src/white-admin-web/kit.tsx`
-- `src/white-admin-web/land.ts`
-- `src/white-admin-web/layout.ts`
-- `src/white-admin-web/lib/StarloomLogo.tsx`
-- `src/white-admin-web/lib/sl-mark-mask.png`
-- `src/white-admin-web/looks.ts`
-- `src/white-admin-web/pages/Finance.tsx`
-- `src/white-admin-web/pages/Home.tsx`
-- `src/white-admin-web/pages/Products.tsx`
-- `src/white-admin-web/pages/Tiles.tsx`
-- `src/white-admin-web/pages/Users.tsx`
-- `src/white-admin-web/white-admin.css`
+- Three new sections: **Marketing**, **Reports** and **Orders**, next to Home, Users, Finance and Products
+- A turning globe, a live shipping map, a revenue forecast, a sales funnel, heatmaps and more charts
+- A light and dark switch in the header
+- Seven themes: `porcelain`, `midnight`, `sand`, `sage`, `lilac`, `graphite` and `abyss` (dark glass)
+
+## Use it in your own project
+
+Copy `src/admin-dashboard/` (it is self-contained), run `npm install gsap`, then:
+
+```tsx
+import { AdminDashboardNeuWeb } from './admin-dashboard'
+
+<AdminDashboardNeuWeb look="porcelain" name="Your name" avatar="/you.jpg" />
+```
+
+| Prop | What it does |
+| --- | --- |
+| `look` | The theme it opens in |
+| `name`, `avatar` | Who is signed in |
+| `pace` | Speed of the animations: 1 is normal, 2 is twice as slow |
+| `onNavigate` | Called with the section's name when one opens |
+
+The numbers are sample data. Put your own in `src/admin-dashboard/data.ts`. The layout is made for desktop screens, 1440 px and wider.
+
+## Credits
+
+- Base of the soft theme: [neu](https://neu.beyondtheinnovation.com) by Beyond The Innovation (MIT)
+- Typeface of the Abyss theme: Urbanist (SIL Open Font License)

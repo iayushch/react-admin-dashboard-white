@@ -1,0 +1,178 @@
+/* Abyss: the same page in dark glass over deep blue light. The shape classes keep their meaning (raised, carved, key,
+   cap), only the material changes: a slab becomes a pane whose top and bottom rims bend the light, a groove becomes a
+   hairline, a key becomes a lens. The rims still read --neu-light-angle and --neu-depth, so the lamp and the press of a
+   moving card work here too. Urbanist is used under the SIL Open Font License. */
+.an-root[data-skin='glass'] {
+  --g-hair: rgb(205 224 255 / 0.17);
+  --g-rim: rgb(196 219 255);
+  --g-warm: rgb(255 186 120);
+  --g-cool: rgb(74 150 255);
+  --neu-radius: 26px;
+  --an-page: #0a1426;
+  --an-up: #7deccb;
+  --an-down: #ff9a96;
+  --an-crease: rgb(150 186 235 / 0.34);
+  --an-lit: transparent;
+  --an-cast: rgb(70 160 255 / 0.4);
+  --an-knob: #0c1830;
+  --an-hot: #ffffff;
+  --an-ramp1: #15294b;
+  --an-ramp2: #2b6299;
+  background: #02040c;
+  font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: 0.006em;
+  font-feature-settings: 'tnum' 1, 'lnum' 1;
+}
+.an-root[data-skin='glass'],
+.an-root[data-skin='glass'] :is(.neu, .neu-pressed, .neu-concave, .neu-convex, .neu-ground, .neu-overlay, .neu-cap):not(.an-heat):not(.an-slab) {
+  --neu-text: #f6f9ff;
+  --neu-text-muted: rgb(212 225 246 / 0.74);
+  --neu-ring: #5dbcfb;
+  --neu-knob-ink: #a9dcff;
+  --neu-edge: rgb(205 224 255 / 0.3);
+}
+
+/* ───────── the light behind the glass ───────── */
+.an-sky { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: radial-gradient(75% 80% at 56% 58%, #0b2c55 0%, #061a38 38%, #030a1a 70%, #02040c 100%); }
+.an-sky i { position: absolute; border-radius: 50%; translate: calc(var(--an-sx) * var(--far)) 0; will-change: translate; }
+.an-sky i:nth-of-type(1) { --far: 46; left: 34%; top: 20%; width: 46%; height: 92%; background: radial-gradient(closest-side, rgb(64 160 236 / 0.72), rgb(36 112 196 / 0.36) 46%, transparent); rotate: 14deg; }
+.an-sky i:nth-of-type(2) { --far: -70; left: 58%; top: -12%; width: 17%; height: 96%; background: radial-gradient(closest-side, rgb(92 190 255 / 0.6), rgb(48 134 220 / 0.24) 52%, transparent); rotate: 9deg; }
+.an-sky i:nth-of-type(3) { --far: 90; left: 8%; top: 50%; width: 62%; height: 34%; background: radial-gradient(closest-side, rgb(58 142 226 / 0.58), rgb(30 92 170 / 0.24) 55%, transparent); rotate: -24deg; }
+/* fine dust, only where the light is */
+.an-sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .72 0 0 0 0 .87 0 0 0 0 1 0 9 0 0 -5.7'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23d)'/%3E%3C/svg%3E");
+  mask: radial-gradient(48% 62% at 56% 56%, #000, transparent);
+  opacity: 0.55;
+}
+
+/* ───────── panes ───────── */
+.an-root[data-skin='glass'] :is(.an-pane, .an-side) {
+  --g-lean: calc(var(--an-sx) * 0.7);
+  background: linear-gradient(168deg, rgb(132 146 174 / 0.34), rgb(38 50 78 / 0.28) 32%, rgb(5 9 22 / 0.5) 100%), rgb(4 9 22 / 0.42);
+  box-shadow:
+    inset 0 0 0 1px var(--g-hair),
+    inset 0 1px 0 rgb(255 255 255 / 0.42),
+    inset 0 -1px 0 rgb(255 255 255 / 0.34),
+    inset var(--g-lean) 4px 2px -2px color-mix(in srgb, var(--g-cool) calc(70% * var(--neu-depth)), transparent),
+    inset var(--g-lean) 9px 4px -6px color-mix(in srgb, var(--g-rim) calc(82% * var(--neu-depth)), transparent),
+    inset var(--g-lean) 12px 5px -8px color-mix(in srgb, var(--g-warm) calc(36% * var(--neu-depth)), transparent),
+    inset calc(var(--g-lean) * -1) -4px 2px -2px color-mix(in srgb, var(--g-warm) calc(74% * var(--neu-depth)), transparent),
+    inset calc(var(--g-lean) * -1) -9px 4px -6px color-mix(in srgb, var(--g-rim) calc(84% * var(--neu-depth)), transparent),
+    inset calc(var(--g-lean) * -1) -13px 6px -9px color-mix(in srgb, var(--g-cool) calc(64% * var(--neu-depth)), transparent),
+    0 16px 34px rgb(0 3 14 / 0.42);
+}
+/* some corners catch the lamp */
+.an-root[data-skin='glass'] .an-pane::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: var(--neu-depth); }
+.an-root[data-skin='glass'] .an-pane:nth-child(4n + 1)::before { background: radial-gradient(130px 92px at 0 100%, rgb(236 243 255 / 0.8), rgb(160 196 245 / 0.22) 50%, transparent); }
+.an-root[data-skin='glass'] .an-pane:nth-child(4n + 2)::before { background: radial-gradient(150px 88px at 100% 0, rgb(236 243 255 / 0.62), rgb(160 196 245 / 0.18) 50%, transparent); }
+.an-root[data-skin='glass'] .an-pane:nth-child(4n + 3)::before { background: radial-gradient(150px 96px at 100% 100%, rgb(236 243 255 / 0.68), rgb(160 196 245 / 0.2) 50%, transparent); }
+.an-root[data-skin='glass'] .an-pane:nth-child(4n + 4)::before { background: radial-gradient(220px 120px at 18% 0, rgb(190 208 240 / 0.24), transparent); }
+
+/* ───────── grooves become hairlines ───────── */
+.an-root[data-skin='glass'] .neu-pressed { background: rgb(160 196 250 / 0.05); box-shadow: inset 0 0 0 1px rgb(205 224 255 / 0.1); }
+.an-root[data-skin='glass'] .an-screen { background: none; box-shadow: none; }
+.an-root[data-skin='glass'] .an-slot { background: linear-gradient(rgb(170 204 255 / 0.03), rgb(170 204 255 / 0.1)); box-shadow: none; }
+.an-root[data-skin='glass'] .neu-line-b { background: linear-gradient(90deg, transparent, rgb(205 224 255 / 0.2) 12% 88%, transparent) 0 100% / 100% 1px no-repeat; }
+.an-root[data-skin='glass'] .an-crease { stroke: rgb(190 214 250 / 0.2); stroke-dasharray: 4 5; }
+.an-root[data-skin='glass'] .an-crease-lit { stroke: none; }
+
+/* ───────── keys, badges and pills ───────── */
+.an-root[data-skin='glass'] :is(.an-chip, .an-icon-btn, .an-pill, .an-delta, .an-nav-count, .an-brand-tag, .an-code, .an-search kbd) { background: rgb(150 190 250 / 0.07); box-shadow: inset 0 0 0 1px rgb(205 224 255 / 0.24); }
+.an-root[data-skin='glass'] :is(.an-chip, .an-icon-btn, .an-search, .an-me) { --neu-radius: 99px; border-color: transparent; }
+.an-root[data-skin='glass'] .an-shot .an-pill { background: rgb(6 14 30 / 0.7); }
+.an-root[data-skin='glass'] .an-icon-btn i { background: #5dbcfb; box-shadow: 0 0 8px #5dbcfb; }
+/* a lens: dark in the middle, light bent round its top and bottom, a trace of colour where it splits */
+.an-root[data-skin='glass'] :is(.an-ico, .an-chip.is-primary, .an-seg-pill, .an-live[aria-pressed='true']) {
+  color: #fff;
+  border-color: transparent;
+  background: radial-gradient(90% 90% at 50% 50%, rgb(5 11 24 / 0.9) 45%, rgb(70 96 140 / 0.55));
+  box-shadow:
+    inset 0 0 0 1px rgb(232 241 255 / 0.62),
+    inset 0 2px 1px -1px color-mix(in srgb, var(--g-warm) 60%, transparent),
+    inset 0 5px 4px -2.5px rgb(236 243 255 / 0.85),
+    inset 0 -2px 1px -1px color-mix(in srgb, var(--g-cool) 80%, transparent),
+    inset 0 -5px 4px -2.5px rgb(236 243 255 / 0.75);
+}
+.an-root[data-skin='glass'] .an-ico { --neu-radius: 99px; width: 32px; height: 32px; margin: -6px 0 -2px -4px; }
+.an-root[data-skin='glass'] .an-ico svg { filter: none; }
+.an-root[data-skin='glass'] .an-chip.is-primary { padding: 0 20px; }
+.an-root[data-skin='glass'] .an-seg button[aria-selected='true'] { color: #fff; }
+.an-root[data-skin='glass'] .an-live:not([aria-pressed='true']) { background: rgb(150 190 250 / 0.06); box-shadow: inset 0 0 0 1px rgb(205 224 255 / 0.16); }
+
+/* ───────── sidebar: the selection is a white pill with a black disc ───────── */
+.an-root[data-skin='glass'] .an-nav-item { padding-left: 5px; gap: 10px; border-radius: 99px; font-size: 14.5px; color: rgb(226 236 252 / 0.86); }
+.an-root[data-skin='glass'] .an-nav-item > svg { width: 27px; height: 27px; padding: 5.5px; border-radius: 50%; background: rgb(160 196 250 / 0.1); transition: background-color 0.25s, color 0.25s; }
+.an-root[data-skin='glass'] .an-nav-item[aria-current='page'] { color: #070b14; }
+.an-root[data-skin='glass'] .an-nav-item[aria-current='page'] > svg { background: #070b14; color: #fff; }
+.an-root[data-skin='glass'] .an-nav-item:not([aria-current='page']):not(.is-off):hover { color: #fff; background: rgb(160 196 250 / 0.1); }
+.an-root[data-skin='glass'] .an-blob { --neu-radius: 99px; background: linear-gradient(100deg, #fff 30%, #cfdbec); box-shadow: 0 0 22px rgb(150 200 255 / 0.32); }
+.an-root[data-skin='glass'] .an-blob::before { content: none; }
+.an-root[data-skin='glass'] .an-photo { background: none; box-shadow: inset 0 0 0 1px rgb(232 241 255 / 0.4); }
+.an-root[data-skin='glass'] .an-group { text-transform: none; letter-spacing: 0.01em; font-size: 12px; font-weight: 500; }
+
+/* ───────── type: light titles, clear figures ───────── */
+.an-root[data-skin='glass'] .an-h1 { font-size: 31px; font-weight: 500; letter-spacing: -0.005em; }
+.an-root[data-skin='glass'] .an-hello svg { color: #fff; }
+.an-root[data-skin='glass'] .an-sub { font-size: 14px; }
+.an-root[data-skin='glass'] :is(.an-title, .an-num[data-size='title']) { font-size: 15.5px; font-weight: 600; letter-spacing: 0; }
+.an-root[data-skin='glass'] .an-label { font-size: 13.5px; color: var(--neu-text); }
+.an-root[data-skin='glass'] :is(.an-note, .an-tip) { font-size: 12px; }
+.an-root[data-skin='glass'] :is(.an-big, .an-num[data-size='big']) { font-size: 31px; font-weight: 600; letter-spacing: -0.012em; }
+.an-root[data-skin='glass'] :is(.an-mid, .an-num[data-size='mid']) { font-size: 23px; font-weight: 600; letter-spacing: -0.01em; }
+.an-root[data-skin='glass'] .an-num[data-size='big'] .an-unit { font-size: 0.56em; font-weight: 400; margin-left: 1px; }
+.an-root[data-skin='glass'] .an-axis { font-size: 11.5px; }
+
+/* ───────── progress: a thread of light with a ring at its end ───────── */
+.an-root[data-skin='glass'] .an-bar { box-shadow: none; padding: 0; background: linear-gradient(rgb(190 214 250 / 0.2), rgb(190 214 250 / 0.2)) 0 50% / 100% 2px no-repeat; }
+.an-root[data-skin='glass'] .an-bar .an-rod { position: relative; border-radius: 0; box-shadow: none; background: linear-gradient(90deg, transparent, var(--c) 55%, color-mix(in oklab, var(--c) 45%, #fff)) 0 50% / 100% 2.6px no-repeat; }
+.an-root[data-skin='glass'] .an-bar .an-rod::after { content: ''; position: absolute; right: -5px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; border: 1.6px solid #eef5ff; background: #16243f; box-shadow: 0 0 8px var(--c); }
+.an-root[data-skin='glass'] .an-strip { background: none; box-shadow: none; padding: 0; }
+.an-root[data-skin='glass'] .an-strip .an-rod { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 55%, transparent), var(--c)); box-shadow: none; }
+.an-root[data-skin='glass'] .an-dot { box-shadow: 0 0 7px color-mix(in srgb, var(--an-accent) 45%, transparent); }
+
+/* ───────── marks in charts ───────── */
+.an-root[data-skin='glass'] .an-raised { filter: drop-shadow(0 0 4px var(--an-cast)); }
+.an-root[data-skin='glass'] .an-bead { stroke: #eef5ff; stroke-width: 1.6; filter: none; }
+.an-root[data-skin='glass'] .an-bead.an-tag { fill: #13233f; stroke: rgb(220 234 255 / 0.5); stroke-width: 1; }
+.an-root[data-skin='glass'] .an-halo { stroke: #0c1d38; }
+.an-root[data-skin='glass'] .an-halo-soft { stroke: rgb(10 24 48 / 0.75); }
+/* columns fade away downwards under a bright cap */
+.an-col-cap { display: none; }
+.an-root[data-skin='glass'] .an-col { mask-image: linear-gradient(rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.2)); }
+.an-root[data-skin='glass'] .an-col-gloss { display: none; }
+.an-root[data-skin='glass'] .an-col-cap { display: block; }
+/* the busiest cells are hatched */
+.an-root[data-skin='glass'] .an-hatch { mask-image: repeating-linear-gradient(-45deg, #000 0 1.9px, rgb(0 0 0 / 0.28) 1.9px 3.8px); }
+
+.an-root[data-skin='glass'] .an-tip { border-color: rgb(205 224 255 / 0.34); background: linear-gradient(168deg, rgb(48 74 120 / 0.95), rgb(12 24 48 / 0.96)); box-shadow: inset 0 5px 5px -4px rgb(196 219 255 / 0.6), 0 12px 28px rgb(0 3 14 / 0.6); }
+
+/* ───────── dials ───────── */
+.an-root[data-skin='glass'] .an-dial > .neu {
+  background: radial-gradient(closest-side, rgb(7 14 30 / 0.92) 78%, rgb(60 88 136 / 0.5));
+  box-shadow:
+    inset 0 0 0 1px rgb(232 241 255 / 0.6),
+    inset calc(var(--an-sx) * 5) calc(var(--an-sy) * 5) 5px -3px rgb(236 243 255 / 0.72),
+    inset calc(var(--an-sx) * -5) calc(var(--an-sy) * -5) 5px -3px rgb(236 243 255 / 0.62),
+    inset calc(var(--an-sx) * -2) calc(var(--an-sy) * 2) 3px -1px color-mix(in srgb, var(--g-warm) 55%, transparent),
+    inset calc(var(--an-sx) * 2) calc(var(--an-sy) * -2) 3px -1px color-mix(in srgb, var(--g-cool) 75%, transparent),
+    0 0 26px rgb(70 150 240 / 0.25);
+}
+.an-root[data-skin='glass'] .an-ring-land { background: none; box-shadow: none; }
+.an-root[data-skin='glass'] .an-dial-bead { border: 1.6px solid #eef5ff; background: #16243f; box-shadow: 0 0 10px rgb(93 188 251 / 0.7); }
+
+/* ───────── colour slabs, photos, globe ───────── */
+.an-root[data-skin='glass'] :is(.an-slab, .an-heat).neu {
+  color: #fff;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--neu-surface) 62%, transparent), color-mix(in srgb, var(--neu-surface) 20%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--neu-surface) 60%, transparent), inset 0 5px 5px -4px color-mix(in srgb, var(--neu-surface) 30%, #fff);
+}
+.an-root[data-skin='glass'] .an-shot { background: #0a1426; }
+.an-root[data-skin='glass'] .an-shot img { filter: brightness(0.9) contrast(1.1); }
+.an-root[data-skin='glass'] .an-shot-well.neu-pressed { background: linear-gradient(200deg, rgb(60 140 240 / 0.12), rgb(6 24 60 / 0.42)); box-shadow: inset 0 0 0 1px rgb(205 224 255 / 0.22); }
+.an-root[data-skin='glass'] .an-globe > .neu-pressed { background: none; box-shadow: 0 0 60px rgb(70 160 255 / 0.34); }
+.an-root[data-skin='glass'] .an-ball { background: radial-gradient(circle at var(--an-lx) var(--an-ly), #1a4680, #0a2146 48%, #030b1d 82%, #3f93dc 101%); box-shadow: inset 0 0 0 1px rgb(214 232 255 / 0.55), inset 0 0 26px rgb(110 190 255 / 0.55); }

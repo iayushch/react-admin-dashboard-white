@@ -1,0 +1,316 @@
+/* Layout and type of the dashboard, plus the token settings of each part. Depth is never written here as a shadow
+   stack: an element takes a shape class (neu, neu-pressed, neu-convex …) and only its --neu-* tokens are set below. */
+@property --an-l { syntax: '<number>'; inherits: true; initial-value: 0.92; }
+@property --an-c { syntax: '<number>'; inherits: true; initial-value: 0.005; }
+@property --an-h { syntax: '<number>'; inherits: true; initial-value: 250; }
+@property --an-page { syntax: '<color>'; inherits: true; initial-value: #e2e5e8; }
+@property --an-accent { syntax: '<color>'; inherits: true; initial-value: #2f74c0; }
+@property --an-accent2 { syntax: '<color>'; inherits: true; initial-value: #1f9aa5; }
+@property --an-accent3 { syntax: '<color>'; inherits: true; initial-value: #c94a86; }
+@property --an-accent4 { syntax: '<color>'; inherits: true; initial-value: #d08a2c; }
+@property --an-accent5 { syntax: '<color>'; inherits: true; initial-value: #8a5cc9; }
+@property --an-accent6 { syntax: '<color>'; inherits: true; initial-value: #5fa24f; }
+@property --an-up { syntax: '<color>'; inherits: true; initial-value: #0a7a45; }
+@property --an-down { syntax: '<color>'; inherits: true; initial-value: #c0282f; }
+
+.an-root {
+  --neu-surface: oklch(var(--an-l) var(--an-c) var(--an-h));
+  --neu-distance: 7px;
+  --neu-blur: 15px;
+  --neu-shade: 0.15;
+  --neu-alpha: 0.72;
+  --neu-radius: 22px;
+  --neu-highlight: 1;
+  --an-page: var(--neu-surface);
+  --an-accent: var(--neu-ring);
+  /* the same contrast solve the theme uses for its red, in green */
+  --an-up: oklch(from var(--neu-surface) var(--_destructive-l) calc(0.15 * min(1, (1 - var(--_destructive-l)) * 4)) 155);
+  --an-down: var(--neu-destructive);
+  /* for marks drawn in SVG: they cast their shadow away from the same light */
+  --an-sx: calc(-1.41px * sin(var(--neu-light-angle)));
+  --an-sy: calc(1.41px * cos(var(--neu-light-angle)));
+  --an-cast: oklch(from var(--neu-surface) calc(l * 0.2) c h / 0.32);
+  --an-crease: oklch(from var(--neu-surface) calc(l - 0.09) c h);
+  --an-knob: var(--neu-surface);
+  --an-lit: oklch(from var(--neu-surface) calc(l + 0.07) c h);
+  position: relative;
+  width: var(--page-w, 1440px);
+  height: var(--page-h, 810px);
+  overflow: hidden;
+  isolation: isolate;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Helvetica Neue', system-ui, sans-serif;
+  font-size: 13px;
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'tnum' 1, 'cv11' 1;
+  transition: --an-l 0.8s ease, --an-c 0.8s ease, --an-h 0.8s ease, --an-accent2 0.8s ease, --an-accent3 0.8s ease, --an-accent4 0.8s ease, --an-accent5 0.8s ease, --an-accent6 0.8s ease;
+}
+.an-root,
+.an-root :is(.neu, .neu-pressed, .neu-concave, .neu-convex, .neu-ground):not(.an-heat) {
+  /* a step more contrast than the theme's own 7.2 : 1, so figures stay crisp at small sizes */
+  --neu-text: oklch(from var(--neu-surface) calc(0.25 + clamp(0, (0.55 - l) * 1000, 1) * 0.71) calc(c * 0.8) h);
+}
+.an-root[data-tone='dark'] { --an-knob: oklch(from var(--neu-surface) calc(l + 0.42) c h); --neu-knob: var(--an-knob); --neu-shade: 0.11; --neu-highlight: 0.6; --neu-glint: 0.7; --an-cast: oklch(0 0 0 / 0.5); }
+/* on a page wider or taller than 1440 × 810 the layout stays together in the middle and the surface runs on */
+.an-side,
+.an-top,
+.an-stage {
+  margin: calc((var(--page-h, 810px) - 810px) / 2) calc((var(--page-w, 1440px) - 1440px) / 2) 0;
+}
+:where(.an-root) *,
+:where(.an-root) *::before,
+:where(.an-root) *::after {
+  box-sizing: border-box;
+}
+/* zero specificity, so the shape classes always win over the reset */
+:where(.an-root button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* ───────── cards: raised slabs of the page's own material ───────── */
+.an-pane { position: absolute; z-index: 1; overflow: hidden; will-change: left, top, width, height; }
+
+/* ───────── sidebar ───────── */
+.an-side {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  width: 224px;
+  height: 778px;
+  --neu-radius: 26px;
+  z-index: 3;
+  padding: 20px 14px 14px;
+  display: flex;
+  flex-direction: column;
+}
+.an-brand { display: flex; align-items: center; justify-content: space-between; padding: 0 8px; height: 30px; }
+.an-brand-tag { --neu-depth: 0.25; --neu-radius: 99px; font-size: 10px; font-weight: 650; padding: 3px 8px; }
+.an-brand-tag.neu { color: var(--neu-knob-ink); }
+.an-search {
+  --neu-depth: 0.4;
+  --neu-radius: 12px;
+  margin: 16px 0 6px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 7px 0 11px;
+}
+.an-search.neu-pressed { color: var(--neu-text-muted); }
+.an-search kbd { --neu-depth: 0.2; --neu-radius: 6px; margin-left: auto; font: inherit; font-size: 10.5px; font-weight: 600; line-height: 1; padding: 4px 6px; }
+.an-group { font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--neu-text-muted); padding: 16px 10px 6px; }
+/* both groups share one box, so the selection can travel from one to the other */
+.an-navs { position: relative; }
+.an-nav { display: flex; flex-direction: column; gap: 2px; }
+.an-nav-item {
+  position: relative;
+  z-index: 1;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px 0 16px;
+  border-radius: 12px;
+  color: var(--neu-text-muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  transition: color 0.25s ease, background-color 0.25s ease;
+}
+.an-nav-item:focus-visible,
+.an-seg button:focus-visible { outline: var(--neu-ring-width) solid var(--neu-ring); outline-offset: -2px; }
+.an-nav-item[aria-current='page'] { color: var(--neu-text); font-weight: 600; }
+.an-nav-item[aria-current='page'] svg { color: var(--an-accent); }
+.an-nav-item.is-off { cursor: default; }
+.an-nav-item:not([aria-current='page']):not(.is-off):hover { color: var(--neu-text); background: color-mix(in oklab, var(--neu-text) 6%, transparent); }
+.an-nav-count {
+  --neu-depth: 0.25;
+  --neu-radius: 9px;
+  margin-left: auto;
+  min-width: 24px;
+  height: 19px;
+  padding: 0 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.an-nav-count.neu { color: var(--neu-knob-ink); }
+/* the selection: a hollow that is pressed into the sidebar and stretches from item to item, with the accent bar */
+.an-blob { --neu-depth: 0.45; --neu-radius: 12px; position: absolute; left: 0; right: 0; top: 0; height: 36px; z-index: 0; }
+.an-blob::before { content: ''; position: absolute; left: 5px; top: 9px; bottom: 9px; width: 3px; border-radius: 9px; background: var(--an-accent); }
+.an-me { --neu-depth: 0.5; --neu-radius: 18px; margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 10px; }
+.an-me b { display: block; font-size: 13px; font-weight: 600; }
+.an-me div > span { font-size: 11.5px; color: var(--neu-text-muted); }
+/* a photo in a raised round rim */
+.an-photo { --neu-depth: 0.35; --neu-radius: 99px; width: 38px; height: 38px; padding: 3px; flex-shrink: 0; }
+.an-photo img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.an-lamp { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--an-up); box-shadow: 0 0 6px color-mix(in srgb, var(--an-up) 70%, transparent); }
+
+/* ───────── header ───────── */
+.an-top {
+  position: absolute;
+  left: 264px;
+  right: 16px;
+  top: 16px;
+  height: 64px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.an-page-title { position: relative; width: 560px; height: 60px; overflow: hidden; }
+.an-page-title > div { position: absolute; left: 0; top: 4px; white-space: nowrap; }
+.an-h1 { font-size: 27px; font-weight: 700; letter-spacing: -0.028em; line-height: 32px; }
+.an-sub { font-size: 13px; color: var(--neu-text-muted); margin-top: 2px; }
+.an-tools { display: flex; align-items: center; gap: 13px; }
+.an-hello { display: flex; align-items: center; gap: 10px; }
+.an-hello svg { color: var(--an-accent4); flex-shrink: 0; }
+.an-chip,
+.an-icon-btn { --neu-depth: 0.6; --neu-radius: 14px; height: 38px; font-weight: 550; font-size: 13px; }
+.an-chip { padding: 0 14px; display: flex; align-items: center; gap: 8px; }
+/* the one filled key: the same convex face, moulded in the accent */
+.an-chip.is-primary {
+  color: oklch(from var(--an-accent) calc((0.68 - l) * 1000) 0 0);
+  font-weight: 650;
+  background: linear-gradient(var(--neu-light-angle), oklch(from var(--an-accent) calc(l - 0.05) c h), oklch(from var(--an-accent) calc(l + 0.05) c h));
+}
+.an-icon-btn { width: 38px; display: grid; place-items: center; position: relative; }
+.an-icon-btn i { position: absolute; top: 9px; right: 10px; width: 7px; height: 7px; border-radius: 50%; background: var(--an-accent3); box-shadow: 0 0 0 2px var(--neu-surface); }
+
+/* light and dark: the one that is on stands upright, the other has set behind it */
+.an-theme { overflow: hidden; }
+.an-theme svg { grid-area: 1 / 1; transition: rotate 0.6s cubic-bezier(0.3, 1.4, 0.5, 1), translate 0.6s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.3s ease; }
+.an-theme svg:first-child { color: var(--an-accent4); }
+.an-root:not([data-tone='dark']) .an-theme svg:last-child { rotate: -90deg; translate: 0 24px; opacity: 0; }
+.an-root[data-tone='dark'] .an-theme svg:first-child { rotate: 90deg; translate: 0 24px; opacity: 0; }
+
+/* ───────── cards' contents ───────── */
+.an-stage { position: absolute; left: 264px; top: 96px; width: 1160px; height: 698px; z-index: 2; }
+.an-stage-panes { position: absolute; inset: 0; z-index: 1; }
+.an-card { position: absolute; z-index: 2; padding: 16px 18px; display: flex; flex-direction: column; min-width: 0; }
+.an-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.an-title,
+.an-num[data-size='title'] { font-size: 14.5px; font-weight: 650; letter-spacing: -0.012em; }
+.an-note { font-size: 11.5px; color: var(--neu-text-muted); margin-top: 2px; }
+.an-label { font-size: 12.5px; font-weight: 550; color: var(--neu-text-muted); }
+.an-link { font-size: 12.5px; font-weight: 600; color: var(--neu-knob-ink); }
+.an-big,
+.an-num[data-size='big'] { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+.an-mid,
+.an-num[data-size='mid'] { font-size: 20px; font-weight: 700; letter-spacing: -0.024em; line-height: 1; }
+.an-muted,
+.an-soft { color: var(--neu-text-muted); }
+
+/* badges: small raised chips; the colour is in the ink */
+.an-delta,
+.an-pill { --neu-depth: 0.28; --neu-radius: 99px; display: inline-flex; align-items: center; gap: 4px; height: 21px; padding: 0 9px; font-size: 11px; font-weight: 650; white-space: nowrap; }
+.an-delta[data-good='yes'],
+.an-pill[data-ink='up'] { color: var(--an-up); }
+.an-delta[data-good='no'],
+.an-pill[data-ink='down'] { color: var(--an-down); }
+.an-pill[data-ink='accent'] { color: var(--neu-knob-ink); }
+
+/* icon on a raised key */
+.an-ico { --neu-depth: 0.4; --neu-radius: 10px; width: 29px; height: 29px; display: grid; place-items: center; flex-shrink: 0; }
+.an-ico.neu { color: var(--c, var(--an-accent)); }
+.an-ico svg { filter: drop-shadow(var(--an-sx) var(--an-sy) 0.6px var(--an-cast)); }
+
+/* segmented control: a carved tray and one raised cap that slides */
+.an-seg { --neu-depth: 0.35; --neu-radius: 99px; position: relative; display: inline-flex; padding: 4px; flex-shrink: 0; }
+.an-seg button { position: relative; z-index: 1; height: 24px; padding: 0 13px; border-radius: 99px; font-size: 11.5px; font-weight: 600; color: var(--neu-text-muted); transition: color 0.2s; }
+.an-seg button[aria-selected='true'] { color: oklch(from var(--neu-ring) min(l, 0.42) c h); }
+.an-seg-pill { --neu-knob: initial; position: absolute; left: 0; top: 4px; height: 24px; --neu-distance: 5px; }
+
+/* progress: a carved groove with a raised accent rod in it */
+.an-bar { --neu-depth: 0.3; --neu-radius: 99px; display: block; position: relative; width: 100%; padding: 1.5px; }
+.an-rod {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(180deg, oklch(from var(--c) calc(l + 0.07) c h), oklch(from var(--c) calc(l - 0.03) c h));
+  box-shadow: var(--an-sx) var(--an-sy) 2px var(--an-cast), inset 0 1px 0 oklch(1 0 0 / 0.28);
+}
+.an-strip { --neu-depth: 0.35; --neu-radius: 99px; display: flex; gap: 3px; padding: 2.5px; }
+.an-strip .an-rod { min-width: 0; border-radius: 4px; }
+.an-strip .an-rod:first-child { border-radius: 99px 4px 4px 99px; }
+
+.an-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; box-shadow: calc(var(--an-sx) * 0.7) calc(var(--an-sy) * 0.7) 1.5px var(--an-cast), inset 0 1px 0 oklch(1 0 0 / 0.35); }
+
+/* charts sit in recessed screens */
+.an-screen { --neu-depth: 0.45; --neu-radius: 14px; position: absolute; pointer-events: none; }
+.an-slot { --neu-depth: 0.28; --neu-radius: 8px; position: absolute; pointer-events: none; }
+.an-axis { font-size: 10.5px; fill: var(--neu-text-muted); font-family: inherit; }
+.an-crease { stroke: var(--an-crease); stroke-width: 1; }
+.an-crease-lit { stroke: var(--an-lit); stroke-width: 1; }
+/* anything drawn in a chart is a raised bead or wire */
+.an-raised { filter: drop-shadow(var(--an-sx) calc(var(--an-sy) * 1.6) 1.6px var(--an-cast)); }
+.an-bead { fill: var(--an-knob); filter: drop-shadow(var(--an-sx) var(--an-sy) 1.6px var(--an-cast)); }
+
+.an-bead.an-tag { fill: var(--neu-surface); stroke: color-mix(in oklch, var(--neu-edge) 18%, var(--neu-surface)); }
+
+.an-tip { --neu-depth: 1; --neu-radius: 13px; position: absolute; z-index: 5; pointer-events: none; padding: 9px 12px; border-radius: 13px; min-width: 140px; font-size: 12px; opacity: 0; transition: opacity 0.18s ease; }
+.an-tip.neu-overlay { border-color: color-mix(in oklch, var(--neu-edge) 30%, var(--neu-surface)); }
+.an-tip.is-on,
+.an-tip[data-on] { opacity: 1; }
+.an-tip b { font-weight: 650; }
+.an-tip-row { display: flex; align-items: center; gap: 7px; margin-top: 4px; white-space: nowrap; }
+.an-tip-row span:last-child { margin-left: auto; font-weight: 650; padding-left: 12px; }
+
+/* dials: a round groove with the arc in it and a raised centre */
+.an-dial { position: relative; flex-shrink: 0; }
+.an-dial > .neu-pressed { --neu-depth: 0.6; --neu-radius: 999px; position: absolute; inset: 0; }
+.an-dial > .neu { --neu-depth: 0.6; --neu-radius: 999px; position: absolute; display: grid; place-items: center; text-align: center; }
+.an-dial > svg { position: absolute; inset: 0; }
+.an-dial-bead { position: absolute; left: 0; top: 0; display: grid; place-items: center; }
+.an-dial-bead::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--an-accent); }
+
+/* products */
+.an-product { padding: 8px; }
+.an-shot { position: relative; height: 172px; border-radius: 16px; overflow: hidden; background: #ecebe8; }
+.an-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 60%; }
+/* the photo lies at the bottom of a well: the well's inner shadow is drawn over it */
+.an-shot-well { --neu-depth: 0.8; --neu-radius: 16px; position: absolute; inset: 0; pointer-events: none; }
+.an-shot-well.neu-pressed { background: transparent; }
+.an-shot .an-pill { position: absolute; left: 11px; top: 11px; --neu-highlight: 0; }
+.an-product-body { padding: 12px 10px 4px; display: flex; flex-direction: column; flex: 1; }
+.an-stars { display: inline-flex; gap: 1px; color: var(--an-accent4); }
+
+/* rows */
+.an-row { display: flex; align-items: center; gap: 10px; }
+.an-thumb { --neu-depth: 0.3; --neu-radius: 9px; padding: 2px; width: 32px; height: 32px; object-fit: cover; flex-shrink: 0; }
+.an-face { --neu-depth: 0.3; --neu-radius: 99px; padding: 2px; width: 25px; height: 25px; object-fit: cover; flex-shrink: 0; }
+.an-code { --neu-depth: 0.25; --neu-radius: 7px; width: 30px; height: 20px; display: grid; place-items: center; font-size: 10px; font-weight: 700; letter-spacing: 0.02em; flex-shrink: 0; }
+.an-cell { --neu-depth: 0.4; --neu-radius: 12px; padding: 7px 11px; line-height: 1.25; }
+.an-heat { --neu-depth: 0.12; --neu-radius: 4px; height: 14px; display: grid; place-items: center; font-weight: 600; }
+
+/* a ball in the accent colour, lying in a round socket */
+.an-globe { position: relative; flex-shrink: 0; }
+.an-globe > .neu-pressed { --neu-depth: 1.1; --neu-radius: 999px; position: absolute; inset: 0; }
+.an-globe > svg { position: absolute; inset: 0; }
+.an-ball {
+  --an-lx: calc(50% + 24% * sin(var(--neu-light-angle)));
+  --an-ly: calc(50% - 24% * cos(var(--neu-light-angle)));
+  position: absolute;
+  inset: 13px;
+  border-radius: 50%;
+  background: radial-gradient(circle at var(--an-lx) var(--an-ly), oklch(from var(--an-accent) calc(l + 0.17) calc(c * 0.85) h), var(--an-accent) 48%, oklch(from var(--an-accent) calc(l - 0.17) c h) 100%);
+  box-shadow: calc(var(--an-sx) * 6) calc(var(--an-sy) * 6) 14px var(--an-cast);
+}
+.an-live { --neu-depth: 0.45; --neu-radius: 13px; flex: 1; padding: 7px 0 8px; text-align: center; }
+.an-live span { display: block; font-size: 10.5px; font-weight: 600; color: var(--neu-text-muted); }
+.an-live b { font-size: 14.5px; font-weight: 700; letter-spacing: -0.02em; }
+.an-live[aria-pressed='true'] span { color: var(--neu-knob-ink); }
+/* a slab moulded in a chart colour; its ink is whichever of black and white reads better */
+.an-slab { --neu-depth: 0.45; --neu-radius: 11px; position: absolute; overflow: hidden; padding: 7px 10px; font-weight: 650; font-size: 12px; line-height: 1.2; transform-origin: 0 100%; }
+.an-slab.neu { color: oklch(from var(--neu-surface) calc((0.67 - l) * 1000) 0 0); background: linear-gradient(var(--neu-light-angle), oklch(from var(--neu-surface) calc(l - 0.035) c h), oklch(from var(--neu-surface) calc(l + 0.045) c h)); }
+.an-slab span { display: block; font-size: 11px; font-weight: 550; opacity: 0.86; }
+.an-face-text { fill: var(--neu-text); font-weight: 650; }
+.an-halo { paint-order: stroke; stroke: var(--neu-surface); stroke-width: 4px; stroke-linejoin: round; }
+.an-dial .an-ring-land { --neu-depth: 0.4; --neu-radius: 999px; position: absolute; }
+.an-halo-soft { paint-order: stroke; stroke: color-mix(in srgb, var(--neu-surface) 80%, transparent); stroke-width: 3px; stroke-linejoin: round; }
