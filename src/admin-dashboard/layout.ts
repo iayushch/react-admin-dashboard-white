@@ -82,6 +82,33 @@ export const LAYOUTS: Record<PageId, (Rect | null)[]> = {
     { x: 534, y: 404, w: 300, h: 294 }, // campaigns
     { x: 848, y: 404, w: 312, h: 294 }, // post times
   ],
+  messages: [
+    ...[0, 1, 2, 3].map((i) => ({ x: 414 + i * 190, y: 0, w: 176, h: 188 })),
+    { x: 0, y: 0, w: 400, h: 698 }, // inbox
+    { x: 414, y: 202, w: 746, h: 236 }, // channels by hour
+    { x: 414, y: 452, w: 366, h: 246 }, // mood
+    { x: 794, y: 452, w: 366, h: 246 }, // topics
+    null,
+  ],
+  support: [
+    { x: 782, y: 0, w: 182, h: 188 },
+    { x: 978, y: 0, w: 182, h: 188 },
+    { x: 782, y: 202, w: 182, h: 188 },
+    { x: 978, y: 202, w: 182, h: 188 },
+    { x: 0, y: 0, w: 768, h: 390 }, // follow the sun
+    { x: 0, y: 404, w: 286, h: 294 }, // satisfaction
+    { x: 300, y: 404, w: 468, h: 294 }, // queue against the clock
+    { x: 782, y: 404, w: 378, h: 294 }, // team
+    null,
+  ],
+  integrations: [
+    ...tiles(118),
+    { x: 0, y: 132, w: 500, h: 566 }, // connected apps
+    { x: 514, y: 132, w: 380, h: 250 }, // response time
+    { x: 514, y: 396, w: 380, h: 302 }, // uptime
+    { x: 908, y: 396, w: 252, h: 302 }, // webhooks
+    { x: 908, y: 132, w: 252, h: 250 }, // plan
+  ],
 }
 
 /** The one sheet the page opens from: every pane starts as the whole body. */

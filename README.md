@@ -1,9 +1,9 @@
 # React Admin Dashboard
 
-An animated admin dashboard in React and GSAP: seven sections and one switch between a light and a dark theme.
+An animated admin dashboard in React and GSAP: ten sections and one switch between a light and a dark theme.
 
-![Marketing section, light theme](docs/light.png)
-![Orders section, dark theme](docs/dark.png)
+![Integrations section, light theme](docs/light.png)
+![Support section, dark theme](docs/dark.png)
 
 > Made by **Starloom**. More animated components: [@starloom.in](https://instagram.com/starloom.in)
 
@@ -14,7 +14,7 @@ npm install
 npm run dev
 ```
 
-## Already have version 1?
+## Already have an older version?
 
 ```bash
 git pull
@@ -26,6 +26,16 @@ Version 2 replaces the white dashboard. Version 1 is still in the history:
 ```bash
 git checkout 3afc28b
 ```
+
+## What is new in version 3
+
+Three new sections: **Messages**, **Support** and **Integrations**. That makes ten: Home, Users, Finance, Products, Marketing, Reports, Orders, Messages, Support and Integrations.
+
+- A live inbox: new messages drop in, and the unread count updates everywhere at once
+- A support map with day and night: drag the hour and the tickets re-wire to the desk that is awake
+- A satisfaction face that follows the score
+- Connected apps with real switches, and a live webhook list
+- Response time and uptime charts
 
 ## What is new in version 2
 

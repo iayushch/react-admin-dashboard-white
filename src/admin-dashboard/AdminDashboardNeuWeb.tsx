@@ -14,6 +14,10 @@ import { productCards } from './pages/Products'
 import { orderCards } from './pages/Orders'
 import { reportCards } from './pages/Reports'
 import { marketingCards } from './pages/Marketing'
+import { messageCards } from './pages/Messages'
+import { supportCards } from './pages/Support'
+import { integrationCards } from './pages/Integrations'
+import { unread } from './live'
 import {
   IconBell,
   IconCalendar,
@@ -68,9 +72,9 @@ const MORE: { id?: PageId; label: string; Icon: ComponentType<{ size?: number }>
   { id: 'marketing', label: 'Marketing', Icon: IconMarketing },
   { id: 'reports', label: 'Reports', Icon: IconReports },
   { id: 'orders', label: 'Orders', Icon: IconOrders },
-  { label: 'Messages', Icon: IconMessages, count: 12 },
-  { label: 'Support', Icon: IconSupport },
-  { label: 'Integrations', Icon: IconIntegrations },
+  { id: 'messages', label: 'Messages', Icon: IconMessages, count: 12 },
+  { id: 'support', label: 'Support', Icon: IconSupport },
+  { id: 'integrations', label: 'Integrations', Icon: IconIntegrations },
 ]
 
 const TITLES: Record<PageId, { title: string; sub: string }> = {
@@ -81,15 +85,18 @@ const TITLES: Record<PageId, { title: string; sub: string }> = {
   orders: { title: 'Orders', sub: 'From the warehouse to the front door, live' },
   reports: { title: 'Reports', sub: 'How the year is going, and where it is heading' },
   marketing: { title: 'Marketing', sub: 'Where customers come from, and what brings them' },
+  messages: { title: 'Messages', sub: 'Every conversation, from every channel' },
+  support: { title: 'Support', sub: 'The queue, the team and how customers rate them' },
+  integrations: { title: 'Integrations', sub: 'Connected apps, API traffic and uptime' },
 }
 
-const CARDS: Record<PageId, () => ReactNode[]> = { home: homeCards, users: userCards, finance: financeCards, products: productCards, orders: orderCards, reports: reportCards, marketing: marketingCards }
+const CARDS: Record<PageId, () => ReactNode[]> = { home: homeCards, users: userCards, finance: financeCards, products: productCards, orders: orderCards, reports: reportCards, marketing: marketingCards, messages: messageCards, support: supportCards, integrations: integrationCards }
 
 /**
  * Where the lamp hangs for each section, clockwise from the top (315° is top left). Every shadow on the page is worked
  * out from this one angle, so moving it turns all of them together.
  */
-const LAMP: Record<PageId, number> = { home: 315, users: 344, finance: 296, products: 330, orders: 300, reports: 340, marketing: 318 }
+const LAMP: Record<PageId, number> = { home: 315, users: 344, finance: 296, products: 330, orders: 300, reports: 340, marketing: 318, messages: 304, support: 336, integrations: 322 }
 
 const px = (r: Rect) => ({ left: r.x, top: r.y, width: r.w, height: r.h })
 
@@ -98,6 +105,7 @@ export function AdminDashboardNeuWeb({ ref, name = 'Boss', avatar = PEOPLE.boss,
   const [switched, setSwitched] = useState(false)
   useLayoutEffect(() => setSwitched(false), [theme])
   const L = LOOKS[switched ? (theme === 'dark' ? 'light' : 'dark') : theme]
+  const waiting = unread.use()
   const [page, setPage] = useState<PageId>('home')
   const [active, setActive] = useState<PageId>('home')
   const [seq, setSeq] = useState(0)
@@ -311,7 +319,7 @@ export function AdminDashboardNeuWeb({ ref, name = 'Boss', avatar = PEOPLE.boss,
             >
               <Icon size={18} />
               {label}
-              {count != null && <span className="neu an-nav-count">{count}</span>}
+              {count != null && <span className="neu an-nav-count">{waiting}</span>}
             </button>
           ))}
         </div>

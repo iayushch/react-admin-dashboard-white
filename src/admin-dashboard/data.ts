@@ -18,7 +18,7 @@ import grace from './assets/portrait-grace.webp'
 import zara from './assets/portrait-zara.webp'
 import boss from './assets/portrait-boss.webp'
 
-export type PageId = 'home' | 'users' | 'finance' | 'products' | 'orders' | 'reports' | 'marketing'
+export type PageId = 'home' | 'users' | 'finance' | 'products' | 'orders' | 'reports' | 'marketing' | 'messages' | 'support' | 'integrations'
 
 /* ───────────── money, by month (thousands of dollars) ───────────── */
 
@@ -389,3 +389,187 @@ export const POST_TIMES = Array.from({ length: 7 }, (_, d) =>
     return Math.min(1, v * (0.94 + ((d * 5 + s * 3) % 7) * 0.018))
   }),
 )
+
+/* ───────────── messages ───────────── */
+
+const bump = (h: number, at: number, wide: number) => Math.exp(-((h - at) ** 2) / (2 * wide * wide))
+
+/** Messages per hour of an average day, by channel. */
+export const MSG_CHANNELS = [
+  { label: 'Live chat', short: 'Chat', color: COLOR.a, shape: (h: number) => 2 + 21 * bump(h, 11, 2.6) + 26 * bump(h, 20, 2.2) },
+  { label: 'Email', short: 'Email', color: COLOR.b, shape: (h: number) => 3 + 24 * bump(h, 9.5, 2.2) + 9 * bump(h, 15, 3) },
+  { label: 'WhatsApp', short: 'WhatsApp', color: COLOR.f, shape: (h: number) => 2 + 9 * bump(h, 13, 3) + 30 * bump(h, 21, 2) },
+  { label: 'Instagram', short: 'Instagram', color: COLOR.c, shape: (h: number) => 1 + 6 * bump(h, 12.5, 2) + 19 * bump(h, 22, 1.8) },
+  { label: 'Phone', short: 'Phone', color: COLOR.d, shape: (h: number) => 10 * bump(h, 11, 2.4) + 8 * bump(h, 16, 2) },
+].map(({ shape, ...c }) => ({ ...c, hours: Array.from({ length: 24 }, (_, h) => Math.round(shape(h))) }))
+export const CONVERSATIONS = MSG_CHANNELS.reduce((s, c) => s + c.hours.reduce((a, b) => a + b, 0), 0) * 30
+export const FIRST_REPLY = 102 // seconds
+export const AI_SOLVED = 64 // % closed by the assistant alone
+export const UNREAD = 12
+
+export interface Thread {
+  id: number
+  who: string
+  photo: string
+  /** index in MSG_CHANNELS */
+  channel: number
+  text: string
+  ago: string
+  unread: boolean
+}
+export const THREADS: Thread[] = [
+  { id: 1, who: 'Maya Chen', photo: maya, channel: 0, text: 'My Buds case stopped charging overnight, can I swap it?', ago: '2 min', unread: true },
+  { id: 2, who: 'Aarav Shah', photo: aarav, channel: 2, text: 'Order #48212 says shipped. Do you have a tracking link?', ago: '6 min', unread: true },
+  { id: 3, who: 'Lena Fischer', photo: lena, channel: 1, text: 'Invoice for March shows the old address, please update.', ago: '11 min', unread: true },
+  { id: 4, who: 'Kenji Sato', photo: kenji, channel: 3, text: 'Is the Orb coming back in black?', ago: '18 min', unread: false },
+  { id: 5, who: 'Priya Nair', photo: priya, channel: 0, text: 'Thanks, the Ring paired on the second try!', ago: '24 min', unread: false },
+  { id: 6, who: 'Rafael Costa', photo: rafael, channel: 1, text: 'Following up on my refund for the Lens.', ago: '31 min', unread: true },
+  { id: 7, who: 'Grace Kim', photo: grace, channel: 4, text: 'Voicemail · asked about the family plan.', ago: '44 min', unread: false },
+  { id: 8, who: 'Noah Reed', photo: noah, channel: 2, text: 'Can I change the delivery date to Friday?', ago: '52 min', unread: false },
+]
+/** Messages that come in while the page is open, and how many seconds after it opened. */
+export const INCOMING: (Thread & { after: number })[] = [
+  { id: 101, who: 'Zara Ahmed', photo: zara, channel: 3, text: 'Just unboxed the Lens. It is stunning!', ago: 'now', unread: true, after: 1.7 },
+  { id: 102, who: 'Aisha Bello', photo: aisha, channel: 0, text: 'Hi! Does the Ring ship to Lagos?', ago: 'now', unread: true, after: 5.4 },
+]
+
+/** How the last 14 days of messages read: share that is positive and share that is negative, in %. */
+export const MOOD = [
+  [68, 9], [70, 8], [66, 11], [71, 8], [73, 7], [69, 9], [64, 13], [58, 19], [66, 11], [72, 7], [74, 6], [76, 6], [75, 7], [78, 5],
+].map(([pos, neg], i) => ({ label: `Dec ${i + 6}`, pos, neg }))
+export const MOOD_NOW = { pos: 71, neutral: 21, neg: 8 }
+
+/** What people write about: conversations in the last 30 days and the change on the month before, in %. */
+export const TOPICS = [
+  { label: 'Order status', count: 6_910, delta: 6, color: COLOR.a },
+  { label: 'Pairing', count: 4_970, delta: -12, color: COLOR.b },
+  { label: 'Refunds', count: 3_640, delta: 4, color: COLOR.c },
+  { label: 'Battery', count: 3_100, delta: 18, color: COLOR.d },
+  { label: 'Billing', count: 2_840, delta: -3, color: COLOR.e },
+  { label: 'Shipping', count: 2_590, delta: 9, color: COLOR.f },
+  { label: 'Repairs', count: 2_140, delta: 2, color: COLOR.b },
+  { label: 'Login', count: 1_890, delta: -21, color: COLOR.a },
+  { label: 'Sizing', count: 1_670, delta: 5, color: COLOR.c },
+]
+
+/* ───────────── support ───────────── */
+
+/** Three desks hand the queue to each other round the clock. Hours are local office hours. */
+export const DESKS = [
+  { name: 'Austin', lon: -97.7, lat: 30.3, utc: -6, from: 9, to: 18, agents: 14, color: COLOR.a, tag: [16, 15, 'start'] },
+  { name: 'Dublin', lon: -6.3, lat: 53.3, utc: 0, from: 8, to: 17, agents: 11, color: COLOR.e, tag: [-14, -8, 'end'] },
+  { name: 'Manila', lon: 121, lat: 14.6, utc: 8, from: 7, to: 16, agents: 18, color: COLOR.b, tag: [15, -8, 'start'] },
+] satisfies { name: string; lon: number; lat: number; utc: number; from: number; to: number; agents: number; color: string; tag: [number, number, 'start' | 'middle' | 'end'] }[]
+/** The time the page opens at, in hours UTC. */
+export const NOW_UTC = 15.5
+/** Open tickets by the customer's city. */
+export const TICKET_CITIES = [
+  { name: 'San Francisco', lon: -122.4, lat: 37.8, open: 15 },
+  { name: 'Mexico City', lon: -99.1, lat: 19.4, open: 8 },
+  { name: 'New York', lon: -74, lat: 40.7, open: 21 },
+  { name: 'Buenos Aires', lon: -58.4, lat: -34.6, open: 12 },
+  { name: 'London', lon: -0.1, lat: 51.5, open: 18 },
+  { name: 'Berlin', lon: 13.4, lat: 52.5, open: 9 },
+  { name: 'Lagos', lon: 3.4, lat: 6.5, open: 6 },
+  { name: 'Dubai', lon: 55.3, lat: 25.2, open: 8 },
+  { name: 'Mumbai', lon: 72.9, lat: 19.1, open: 17 },
+  { name: 'Singapore', lon: 103.8, lat: 1.35, open: 11 },
+  { name: 'Tokyo', lon: 139.7, lat: 35.7, open: 14 },
+  { name: 'Sydney', lon: 151.2, lat: -33.9, open: 9 },
+]
+export const OPEN_TICKETS = TICKET_CITIES.reduce((s, c) => s + c.open, 0)
+export const FIRST_RESPONSE = 252 // seconds
+export const RESOLUTION_HOURS = 5.4
+export const FIRST_FIX = 78 // % solved in one reply
+
+/** Share of customers who rated their answer good, by week; the dip is the week of the pairing bug. */
+export const CSAT_WEEKS = [90, 92, 91, 78, 88, 93, 95, 94]
+export const CSAT_LABELS = ['Oct 27', 'Nov 3', 'Nov 10', 'Nov 17', 'Nov 24', 'Dec 1', 'Dec 8', 'Dec 15']
+export const CSAT_RATINGS = 1_284
+
+/** The oldest open tickets: hours since they were opened, and the hours their priority allows. */
+export const QUEUE = [
+  { id: '#9214', title: 'Buds will not pair after update', level: 'Urgent', age: 4.6, allowed: 4 },
+  { id: '#9207', title: 'Charged twice for the Ring', level: 'Urgent', age: 3.3, allowed: 4 },
+  { id: '#9198', title: 'Orb arrived with a cracked base', level: 'High', age: 6.1, allowed: 8 },
+  { id: '#9183', title: 'Cannot log in on a new phone', level: 'High', age: 3.9, allowed: 8 },
+  { id: '#9176', title: 'Change the delivery address', level: 'Normal', age: 14.2, allowed: 24 },
+  { id: '#9161', title: 'Lens strap size exchange', level: 'Normal', age: 9.5, allowed: 24 },
+  { id: '#9154', title: 'Question about the family plan', level: 'Normal', age: 4.1, allowed: 24 },
+]
+
+/** The team this week: tickets solved, minutes to a first reply, and their rating out of 5. */
+export const AGENTS = [
+  { name: 'Priya Nair', photo: priya, solved: 184, reply: 3.1, rating: 4.9 },
+  { name: 'Noah Reed', photo: noah, solved: 162, reply: 3.8, rating: 4.8 },
+  { name: 'Aisha Bello', photo: aisha, solved: 151, reply: 4.4, rating: 4.9 },
+  { name: 'Kenji Sato', photo: kenji, solved: 127, reply: 4.9, rating: 4.7 },
+  { name: 'Lena Fischer', photo: lena, solved: 98, reply: 5.6, rating: 4.6 },
+]
+
+/* ───────────── integrations ───────────── */
+
+/** Connected apps: requests a minute, which way they flow, and the events they send. */
+export const APPS = [
+  { id: 'stripe', name: 'Stripe', kind: 'Payments', mark: 'St', rate: 420, way: 'in', color: COLOR.e, events: ['payment.succeeded', 'charge.refunded', 'invoice.paid'] },
+  { id: 'shopify', name: 'Shopify', kind: 'Store', mark: 'Sh', rate: 310, way: 'in', color: COLOR.f, events: ['order.created', 'order.fulfilled', 'stock.updated'] },
+  { id: 'mailchimp', name: 'Mailchimp', kind: 'Email', mark: 'Mc', rate: 164, way: 'out', color: COLOR.d, events: ['campaign.sent', 'member.added'] },
+  { id: 'hubspot', name: 'HubSpot', kind: 'CRM', mark: 'Hs', rate: 128, way: 'out', color: COLOR.c, events: ['contact.updated', 'deal.won'] },
+  { id: 'slack', name: 'Slack', kind: 'Alerts', mark: 'Sl', rate: 96, way: 'out', color: COLOR.b, events: ['alert.posted', 'digest.posted'] },
+  { id: 'zapier', name: 'Zapier', kind: 'Automation', mark: 'Za', rate: 74, way: 'in', color: COLOR.d, events: ['zap.ran', 'task.done'] },
+  { id: 'github', name: 'GitHub', kind: 'Deploys', mark: 'Gh', rate: 42, way: 'in', color: COLOR.a, events: ['deploy.finished', 'push.main'] },
+  { id: 'sheets', name: 'Sheets', kind: 'Reports', mark: 'Gs', rate: 38, way: 'out', color: COLOR.f, events: ['row.added', 'report.synced'] },
+] satisfies { id: string; name: string; kind: string; mark: string; rate: number; way: 'in' | 'out'; color: string; events: string[] }[]
+export const APP_RATE = APPS.reduce((s, a) => s + a.rate, 0)
+export const REQUESTS_30 = APP_RATE * 60 * 24 * 30
+export const PLAN_REQUESTS = 90_000_000
+export const STATUS_CODES = [
+  { label: '2xx', share: 98.6, color: 'var(--an-up)' },
+  { label: '4xx', share: 1.28, color: COLOR.d },
+  { label: '5xx', share: 0.12, color: 'var(--an-down)' },
+]
+export const ERROR_RATE = STATUS_CODES[2].share
+
+/** Response time through the day, in ms: half of requests, 95 % and 99 %. A deploy at 2 pm shows as a bump. */
+export const LATENCY_HOURS = Array.from({ length: 24 }, (_, h) => `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}`)
+export const DEPLOY_AT = 14
+export const LATENCY = (() => {
+  const busy = (h: number) => 0.35 * bump(h, 11, 3) + 0.5 * bump(h, 20, 2.6)
+  const deploy = (h: number) => bump(h, DEPLOY_AT, 0.7)
+  const wob = (h: number, k: number) => ((h * 7 + k * 5) % 6) - 2.5
+  return [
+    { label: 'p50', color: COLOR.b, values: LATENCY_HOURS.map((_, h) => Math.round(58 + 22 * busy(h) + 18 * deploy(h) + wob(h, 1))) },
+    { label: 'p95', color: COLOR.a, values: LATENCY_HOURS.map((_, h) => Math.round(150 + 70 * busy(h) + 96 * deploy(h) + wob(h, 2) * 3)) },
+    { label: 'p99', color: COLOR.c, values: LATENCY_HOURS.map((_, h) => Math.round(262 + 130 * busy(h) + 240 * deploy(h) + wob(h, 3) * 6)) },
+  ]
+})()
+export const P95 = Math.round(LATENCY[1].values.reduce((a, b) => a + b, 0) / 24)
+
+/** The last 45 days of each service: minutes it was slow or down that day. */
+export const UPTIME_DAYS = 45
+export const SERVICES = [
+  { label: 'API', down: { 12: 18 } },
+  { label: 'Webhooks', down: { 12: 26, 31: 7 } },
+  { label: 'Dashboard', down: {} },
+  { label: 'Sign-in', down: { 38: 4 } },
+].map((s) => {
+  const days = Array.from({ length: UPTIME_DAYS }, (_, d) => (s.down as Record<number, number>)[d] ?? 0)
+  return { label: s.label, days, up: 100 - (days.reduce((a, b) => a + b, 0) / (UPTIME_DAYS * 1440)) * 100 }
+})
+export const UPTIME = SERVICES.reduce((s, x) => s + x.up, 0) / SERVICES.length
+/** Day d of the 45 as a date label (the last one is 19 December). */
+export const uptimeDay = (d: number) => {
+  const n = 19 - (UPTIME_DAYS - 1 - d)
+  return n > 0 ? `Dec ${n}` : `Nov ${30 + n}`
+}
+
+/** The newest webhook deliveries when the page opens. */
+export const DELIVERIES = [
+  { app: 0, event: 'payment.succeeded', code: 200, ms: 84 },
+  { app: 1, event: 'order.created', code: 200, ms: 112 },
+  { app: 5, event: 'zap.ran', code: 200, ms: 96 },
+  { app: 0, event: 'invoice.paid', code: 200, ms: 78 },
+  { app: 6, event: 'deploy.finished', code: 200, ms: 143 },
+  { app: 1, event: 'stock.updated', code: 500, ms: 2_004 },
+  { app: 0, event: 'charge.refunded', code: 200, ms: 91 },
+]
